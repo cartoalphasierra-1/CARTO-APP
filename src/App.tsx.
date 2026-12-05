@@ -1,1 +1,128 @@
 
+import { useMemo, useState } from "react";
+import "./styles.css";
+
+const destinations = [
+  { id: 1, name: "Annecy", region: "Auvergne-Rhône-Alpes", budget: 120, activities: ["Lac", "Vieille ville", "Montagnes"], description: "Découvrez la Venise des Alpes." },
+  { id: 2, name: "Colmar", region: "Grand Est", budget: 95, activities: ["Maisons à colombages", "Canaux", "Musées"], description: "Explorez une ville au charme alsacien." },
+  { id: 3, name: "Biarritz", region: "Nouvelle-Aquitaine", budget: 140, activities: ["Plages", "Surf", "Phare"], description: "Profitez de l'océan et du Pays basque." },
+  { id: 4, name: "Avignon", region: "Provence-Alpes-Côte d'Azur", budget: 90, activities: ["Palais des Papes", "Pont", "Remparts"], description: "Plongez dans l'histoire de Provence." },
+  { id: 5, name: "Honfleur", region: "Normandie", budget: 100, activities: ["Vieux bassin", "Port", "Galeries"], description: "Découvrez un port plein de charme." },
+  { id: 6, name: "Rocamadour", region: "Occitanie", budget: 85, activities: ["Cité médiévale", "Sanctuaires", "Panoramas"], description: "Visitez un village spectaculaire." }
+];
+
+export default function App() {
+  const [page, setPage] = useState("Explorer");
+  const [search, setSearch] = useState("");
+  const [favorites, setFavorites] = useState<number[]>([]);
+  const [first, setFirst] = useState(1);
+  const [second, setSecond] = useState(2);
+
+  const filtered = useMemo(
+    () => destinations.filter(d => d.name.toLowerCase().includes(search.toLowerCase())),
+    [search]
+  );
+
+  const a = destinations.find(d => d.id === first)!;
+  const b = destinations.find(d => d.id === second)!;
+
+  function toggleFavorite(id: number) {
+    setFavorites(old => old.includes(id) ? old.filter(x => x !== id) : [...old, id]);
+  }
+
+  return (
+    <main className="app">
+      <header className="header">
+        <div className="logo">CARTO<span>.</span></div>
+        <p>Explorez. Comparez. Découvrez.</p>
+      </header>
+
+      <nav className="navigation">
+        {["Explorer", "Comparer", "Carte", "Favoris"].map(item => (
+          <button className={page === item ? "active" : ""} onClick={() => setPage(item)} key={item}>{item}</button>
+        ))}
+      </nav>
+
+      <section className="hero">
+        <p className="eyebrow">LE VOYAGE COMMENCE ICI</p>
+        <h1>Le monde est à<br />votre portée.</h1>
+        <p>Découvrez votre prochaine destination.</p>
+      </section>
+
+      {page === "Explorer" && (
+        <section className="content">
+          <h2>Explorer les destinations</h2>
+          <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Rechercher une destination..." />
+          <div className="cards">
+            {filtered.map(d => (
+              <article className="destination" key={d.id}>
+                <div className="destination-top">✦ {d.region}</div>
+                <h3>{d.name}</h3>
+                <p>{d.description}</p>
+                <p>Budget indicatif : {d.budget} € / jour</p>
+                <p>{d.activities.join(" · ")}</p>
+                <button onClick={() => toggleFavorite(d.id)}>
+                  {favorites.includes(d.id) ? "♥ Retirer des favoris" : "♡ Ajouter aux favoris"}
+                </button>
+              </article>
+            ))}
+          </div>
+          <small>Budgets et exemples indicatifs, à vérifier avant tout voyage.</small>
+        </section>
+      )}
+
+      {page === "Comparer" && (
+        <section className="content">
+          <h2>Comparer deux destinations</h2>
+          <div className="compare-select">
+            <label>Destination 1
+              <select value={first} onChange={e => setFirst(Number(e.target.value))}>
+                {destinations.map(d => <option key={d.id} value={d.id}>{d.name}</option>)}
+              </select>
+            </label>
+            <label>Destination 2
+              <select value={second} onChange={e => setSecond(Number(e.target.value))}>
+                {destinations.map(d => <option key={d.id} value={d.id}>{d.name}</option>)}
+              </select>
+            </label>
+          </div>
+          <div className="cards">
+            {[a, b].map(d => (
+              <article className="destination" key={d.id}>
+                <h3>{d.name}</h3>
+                <p>{d.region}</p>
+                <h2>{d.budget} €</h2>
+                <p>Budget indicatif par jour</p>
+                <p>{d.activities.join(" · ")}</p>
+              </article>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {page === "Carte" && (
+        <section className="content">
+          <h2>Carte des destinations</h2>
+          <p>Retrouvez les destinations françaises à explorer.</p>
+          <a href="https://www.openstreetmap.org/" target="_blank" rel="noreferrer">Ouvrir OpenStreetMap ↗</a>
+          <div className="cards">
+            {destinations.map(d => <article className="destination" key={d.id}><h3>{d.name}</h3><p>{d.region}</p></article>)}
+          </div>
+        </section>
+      )}
+
+      {page === "Favoris" && (
+        <section className="content">
+          <h2>Mes favoris</h2>
+          {destinations.filter(d => favorites.includes(d.id)).map(d => (
+            <article className="destination" key={d.id}><h3>{d.name}</h3><button onClick={() => toggleFavorite(d.id)}>Retirer</button></article>
+          ))}
+          {favorites.length === 0 && <p>Vos destinations favorites apparaîtront ici.</p>}
+        </section>
+      )}
+
+      <footer>© 2026 CARTO — Explorez autrement.</footer>
+    </main>
+  );
+}
+
